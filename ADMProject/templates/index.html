@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travel Assistant</title>
+    <link rel="stylesheet" href="static/style.css">
+    <script>
+        function fetchTravelInfo(event) {
+            event.preventDefault();
+            let city = document.getElementById("cityInput").value;
+
+            fetch("/", {
+                method: "POST",
+                body: new FormData(document.getElementById("travelForm"))
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.travel_info) {
+                    document.getElementById("travelDetails").innerHTML = data.travel_info.replace(/\n/g, "<br>");
+
+                    if (data.audio_path) {
+                        let audio = document.getElementById("audioPlayer");
+                        audio.src = data.audio_path + "?t=" + new Date().getTime(); // Prevent caching issues
+                        audio.play();
+                        document.getElementById("replayButton").style.display = "block"; // Show replay button
+                    }
+                }
+            })
+            .catch(error => console.error("Error fetching travel info:", error));
+        }
+
+        function replayAudio() {
+            let audio = document.getElementById("audioPlayer");
+            audio.play();
+        }
+    </script>
+</head>
+<body>
+    <div class="container">
+        <h1>🌍 Travel Assistant</h1>
+        <p>Enter your destination city, and we'll provide estimated travel time, traffic, and weather details.</p>
+
+        <form id="travelForm" onsubmit="fetchTravelInfo(event)">
+            <input type="text" id="cityInput" name="city" placeholder="Enter Destination City" required>
+            <button type="submit">Get Travel Info</button>
+        </form>
+
+        <div class="result">
+            <h2>📍 Travel Details</h2>
+            <p id="travelDetails"></p>
+
+            <audio id="audioPlayer" autoplay></audio>
+            <button id="replayButton" onclick="replayAudio()" style="display: none;">🔊</button>
+        </div>
+    </div>
+</body>
+</html>
